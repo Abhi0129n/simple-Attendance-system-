@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Class Attendance Register</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#eef2f6;--surface:#fff;--ink:#14213d;--muted:#5b6678;--line:#d6dde6;
+  --p:#1f7a4d;--pbg:#dff3e8;--a:#b3261e;--abg:#fbe2df;--l:#9a5b00;--lbg:#fdecc8;--accent:#14213d;--accent-ink:#fff;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1520;--surface:#18202e;--ink:#e8edf5;--muted:#9aa6b8;--line:#2a3547;
+  --p:#6fd3a0;--pbg:#173826;--a:#ff9a92;--abg:#43201e;--l:#f2c36b;--lbg:#41330f;--accent:#e8edf5;--accent-ink:#14213d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1520;--surface:#18202e;--ink:#e8edf5;--muted:#9aa6b8;--line:#2a3547;
+  --p:#6fd3a0;--pbg:#173826;--a:#ff9a92;--abg:#43201e;--l:#f2c36b;--lbg:#41330f;--accent:#e8edf5;--accent-ink:#14213d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 80px}
+h1{font-size:1.35rem;margin:0 0 12px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tabs button{flex:1;padding:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;font:inherit;font-weight:700;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.bar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.bar input[type=date]{flex:1;min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
+.btn{padding:10px 14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;font:inherit;font-weight:700;cursor:pointer}
+.btn.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.sum div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}
+.sum b{display:block;font-size:1.5rem;line-height:1.1}
+.sum span{font-size:.8rem;color:var(--muted)}
+.sum .p b{color:var(--p)}.sum .a b{color:var(--a)}.sum .l b{color:var(--l)}
+.actions{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.no{width:2ch;min-width:2.2ch;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg{display:flex;gap:4px}
+.seg button{width:44px;height:40px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;font:inherit;font-weight:700;cursor:pointer}
+.seg button[data-s="P"][aria-pressed="true"]{background:var(--pbg);color:var(--p);border-color:var(--p)}
+.seg button[data-s="A"][aria-pressed="true"]{background:var(--abg);color:var(--a);border-color:var(--a)}
+.seg button[data-s="L"][aria-pressed="true"]{background:var(--lbg);color:var(--l);border-color:var(--l)}
+.note{color:var(--muted);font-size:.9rem;margin:8px 2px}
+textarea{width:100%;min-height:360px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;line-height:1.6}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line)}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:.85rem;color:var(--muted)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.low{color:var(--a);font-weight:700}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);padding:10px 16px;border-radius:8px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+@media (max-width:380px){.seg button{width:38px}.sum b{font-size:1.25rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Class Attendance Register</h1>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-today" aria-selected="true">Today</button>
+    <button role="tab" id="t-report" aria-selected="false">Report</button>
+    <button role="tab" id="t-names" aria-selected="false">Student names</button>
+  </div>
+
+  <section id="v-today">
+    <div class="bar">
+      <button class="btn" id="prev" aria-label="Previous day">&lsaquo;</button>
+      <input type="date" id="date" aria-label="Attendance date">
+      <button class="btn" id="next" aria-label="Next day">&rsaquo;</button>
+    </div>
+    <div class="sum">
+      <div class="p"><b id="cP">0</b><span>Present</span></div>
+      <div class="a"><b id="cA">0</b><span>Absent</span></div>
+      <div class="l"><b id="cL">0</b><span>Late</span></div>
+      <div><b id="cU">0</b><span>Not marked</span></div>
+    </div>
+    <div class="actions">
+      <button class="btn main" id="allP">Mark everyone present</button>
+      <button class="btn" id="clear">Clear this day</button>
+    </div>
+    <div class="list" id="list"></div>
+    <p class="note">P = present, A = absent, L = late. Changes save automatically on this device.</p>
+  </section>
+
+  <section id="v-report" hidden>
+    <p class="note" id="rnote"></p>
+    <div class="scroll"><table id="rtable"></table></div>
+    <div class="actions" style="margin-top:12px">
+      <button class="btn main" id="csv">Copy report as CSV</button>
+    </div>
+    <textarea id="csvbox" style="min-height:120px" hidden readonly aria-label="CSV text"></textarea>
+  </section>
+
+  <section id="v-names" hidden>
+    <p class="note">One name per line, in roll-number order. To avoid mixing up past records, add new students at the end instead of reordering.</p>
+    <textarea id="names" aria-label="Student names"></textarea>
+    <div class="actions" style="margin-top:12px">
+      <button class="btn main" id="savenames">Save names</button>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  var KEY="attendance-register-v1";
+  var state={students:[],records:{}};
+  var $=function(id){return document.getElementById(id)};
+
+  function defaults(){var a=[];for(var i=1;i<=40;i++)a.push("Student "+i);return a}
+  function load(){
+    try{var raw=localStorage.getItem(KEY);if(raw){var d=JSON.parse(raw);if(d&&d.students&&d.records){state=d;return}}}catch(e){}
+    state={students:defaults(),records:{}};
+  }
+  var warned=false;
+  function save(){
+    try{localStorage.setItem(KEY,JSON.stringify(state))}
+    catch(e){if(!warned){warned=true;toast("Could not save on this device")}}
+  }
+  function toast(m){var t=$("toast");t.textContent=m;t.className="toast on";clearTimeout(toast.h);toast.h=setTimeout(function(){t.className="toast"},1800)}
+
+  function iso(d){var m=d.getMonth()+1,day=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(day<10?"0":"")+day}
+  function shift(s,n){var p=s.split("-");var d=new Date(+p[0],+p[1]-1,+p[2]+n);return iso(d)}
+  var cur=iso(new Date());
+
+  function day(){return state.records[cur]||(state.records[cur]={})}
+
+  function renderToday(){
+    $("date").value=cur;
+    var rec=state.records[cur]||{},list=$("list"),c={P:0,A:0,L:0},html="";
+    state.students.forEach(function(n,i){
+      var s=rec[i];if(s)c[s]++;
+      html+='<div class="row"><span class="no">'+(i+1)+'</span><span class="nm"></span><div class="seg" data-i="'+i+'">'+
+        ["P","A","L"].map(function(k){return '<button data-s="'+k+'" aria-pressed="'+(s===k)+'" aria-label="'+k+'">'+k+'</button>'}).join("")+'</div></div>';
+    });
+    list.innerHTML=html;
+    var nm=list.querySelectorAll(".nm");
+    for(var j=0;j<nm.length;j++)nm[j].textContent=state.students[j];
+    $("cP").textContent=c.P;$("cA").textContent=c.A;$("cL").textContent=c.L;
+    $("cU").textContent=state.students.length-c.P-c.A-c.L;
+  }
+
+  $("list").addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    var i=b.parentNode.getAttribute("data-i"),s=b.getAttribute("data-s"),r=day();
+    if(r[i]===s)delete r[i];else r[i]=s;
+    save();renderToday();
+  });
+  $("allP").onclick=function(){var r=day();state.students.forEach(function(_,i){r[i]="P"});save();renderToday();toast("Everyone marked present")};
+  var armed=false;
+  $("clear").onclick=function(){
+    var b=$("clear");
+    if(!armed){armed=true;b.textContent="Tap again to clear";setTimeout(function(){armed=false;b.textContent="Clear this day"},2500);return}
+    delete state.records[cur];armed=false;b.textContent="Clear this day";save();renderToday();toast("Day cleared");
+  };
+  $("date").onchange=function(){if(this.value){cur=this.value;renderToday()}};
+  $("prev").onclick=function(){cur=shift(cur,-1);renderToday()};
+  $("next").onclick=function(){cur=shift(cur,1);renderToday()};
+
+  function stats(){
+    var days=Object.keys(state.records).filter(function(d){return Object.keys(state.records[d]).length>0}).sort();
+    var rows=state.students.map(function(n,i){
+      var p=0,a=0,l=0;
+      days.forEach(function(d){var s=state.records[d][i];if(s==="P")p++;else if(s==="A")a++;else if(s==="L")l++});
+      var t=p+a+l;
+      return {n:n,p:p,a:a,l:l,t:t,pct:t?Math.round((p+l)*100/t):null};
+    });
+    return {days:days,rows:rows};
+  }
+  function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+  function renderReport(){
+    var st=stats();
+    $("rnote").textContent=st.days.length?("Based on "+st.days.length+" marked day"+(st.days.length>1?"s":"")+". Late counts as attended. Below 75% is highlighted."):"No attendance marked yet. Mark a day on the Today tab and it will show here.";
+    var h='<tr><th>#</th><th>Name</th><th class="num">P</th><th class="num">A</th><th class="num">L</th><th class="num">Attended</th></tr>';
+    st.rows.forEach(function(r,i){
+      var low=r.pct!==null&&r.pct<75;
+      h+='<tr><td>'+(i+1)+'</td><td>'+esc(r.n)+'</td><td class="num">'+r.p+'</td><td class="num">'+r.a+'</td><td class="num">'+r.l+'</td><td class="num'+(low?' low':'')+'">'+(r.pct===null?"–":r.pct+"%")+'</td></tr>';
+    });
+    $("rtable").innerHTML=h;
+  }
+  $("csv").onclick=function(){
+    var st=stats(),q=function(s){return '"'+String(s).replace(/"/g,'""')+'"'};
+    var out=["Roll,Name,"+st.days.join(",")+",Present,Absent,Late,Attended %"];
+    st.rows.forEach(function(r,i){
+      var cells=st.days.map(function(d){return state.records[d][i]||""});
+      out.push([i+1,q(r.n)].concat(cells,[r.p,r.a,r.l,r.pct===null?"":r.pct]).join(","));
+    });
+    var box=$("csvbox");box.hidden=false;box.value=out.join("\n");box.focus();box.select();
+    var ok=false;try{ok=document.execCommand("copy")}catch(e){}
+    toast(ok?"CSV copied. Paste it into Excel or Sheets":"Select all and copy the text below");
+  };
+
+  $("savenames").onclick=function(){
+    var lines=$("names").value.split("\n").map(function(s){return s.trim()}).filter(function(s){return s});
+    if(!lines.length){toast("Add at least one name");return}
+    state.students=lines;save();toast(lines.length+" names saved");
+  };
+
+  var views={today:"v-today",report:"v-report",names:"v-names"};
+  function show(k){
+    Object.keys(views).forEach(function(x){
+      $(views[x]).hidden=(x!==k);$("t-"+x).setAttribute("aria-selected",x===k);
+    });
+    if(k==="today")renderToday();
+    if(k==="report"){renderReport();$("csvbox").hidden=true}
+    if(k==="names")$("names").value=state.students.join("\n");
+  }
+  Object.keys(views).forEach(function(k){$("t-"+k).onclick=function(){show(k)}});
+
+  load();renderToday();
+})();
+</script>
+</body>
+</html>
